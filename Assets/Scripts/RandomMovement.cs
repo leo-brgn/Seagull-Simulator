@@ -14,11 +14,17 @@ public class RandomMovement : MonoBehaviour //don't forget to change the script 
     public GameObject seagull;
     public float minDistance = 5f;
 
+    // Was 0.2 per rendered frame, which is 12 per second at 60 fps but twice that at 120 fps.
+    public float damagePerSecond = 12f;
+
+    private PlayerData seagullData;
+
     public Animator anim;
 
     private void Start()
     {
         agent = GetComponent<NavMeshAgent>();
+        if (seagull != null) seagullData = seagull.GetComponent<PlayerData>();
         anim.SetFloat("vertical", 0);
         //anim.SetFloat("orizontal", 1);
     }
@@ -46,7 +52,7 @@ public class RandomMovement : MonoBehaviour //don't forget to change the script 
                 transform.rotation = rotation;
                 anim.SetFloat("orizontal", 1);
                 //agent.isStopped = true;
-                seagull.GetComponent<PlayerData>().TakeDamage(0.2f);
+                if (seagullData != null) seagullData.TakeDamage(damagePerSecond * Time.deltaTime);
             }
         }
         else

@@ -31,7 +31,7 @@ public class PlayerData : MonoBehaviour
             if (stamina > maxStamina) stamina = maxStamina;
         }
 
-        if (healthRegenDelayTimer <= healthRegenDelay) healthRegenDelayTimer -= Time.deltaTime;
+        if (healthRegenDelayTimer <= healthRegenDelay) healthRegenDelayTimer += Time.deltaTime;
         if (healthRegenDelayTimer > healthRegenDelay) healthRegenDelayTimer = healthRegenDelay;
         if (healthRegenDelayTimer == healthRegenDelay)
         {
