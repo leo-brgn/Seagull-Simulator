@@ -29,13 +29,13 @@ public class ScrollScript : MonoBehaviour
 
 Created by:
 
-Léo Brignone
+LÃ©o Brignone
 
 Daniele Costoli
 
 Julian Macias De La Rosa
 
-María Lina Riera Ferrer";
+MarÃ­a Lina Riera Ferrer";
 
         GUI.Label(position, text, this.style);
 
