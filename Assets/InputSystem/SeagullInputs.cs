@@ -80,10 +80,8 @@ public class SeagullInputs : MonoBehaviour
 
     public void OnUse(InputValue value)
     {
+        // Healing and the eating sound happen in InventoryManager, once an item is really eaten.
         UseInput(value.isPressed);
-        playerData.RefillHealth();
-
-        AudioSource.PlayClipAtPoint(eatingAudio, transform.position);
     }
 
     public void OnThrowObject(InputValue value)
@@ -160,7 +158,8 @@ public class SeagullInputs : MonoBehaviour
 
     private void OnApplicationFocus(bool hasFocus)
     {
-        SetCursorState(cursorLocked);
+        // While paused (Time.timeScale = 0) a menu is open and needs the free cursor.
+        if (hasFocus && Time.timeScale > 0f) SetCursorState(cursorLocked);
     }
 
     private void SetCursorState(bool newState)

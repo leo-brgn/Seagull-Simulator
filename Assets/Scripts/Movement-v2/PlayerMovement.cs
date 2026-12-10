@@ -48,6 +48,15 @@ namespace Movement_v2
 
         [HideInInspector] public PlayerData playerData;
 
+        // Sprinting to empty stamina locks sprint until this much has regenerated.
+        [SerializeField] private float sprintRecoverStamina = 20f;
+        private bool exhausted;
+
+        // "Fly" quest: completed by the first take-off after the seagull has stood on the ground.
+        private QuestsManager questsManager;
+        private bool hasLanded;
+        private bool flyQuestDone;
+
         private void Awake()
         {
             rb = GetComponent<Rigidbody>();
@@ -65,6 +74,9 @@ namespace Movement_v2
             AssignAnimationIDs();
             _animator = GetComponent<Animator>();
             _animator.SetBool(_animIDFly, true);
+
+            var questsObject = GameObject.Find("QuestsManager");
+            if (questsObject != null) questsManager = questsObject.GetComponent<QuestsManager>();
         }
 
         private void AssignAnimationIDs()
@@ -87,10 +99,17 @@ namespace Movement_v2
             {
                 _animator.SetBool(_animIDFly, false);
                 _animator.SetBool(_animIDGrounded, true);
+                hasLanded = true;
             }
             else
             {
                 _animator.SetBool(_animIDGrounded, false);
+            }
+
+            if (!flyQuestDone && hasLanded && flyMode && !grounded)
+            {
+                flyQuestDone = true;
+                if (questsManager != null) questsManager.CompleteQuest("Fly");
             }
         }
 
@@ -155,12 +174,15 @@ namespace Movement_v2
                 _animator.SetBool(_animIDFly, false);
                 _animator.SetFloat(_animIDGroundedSpeed, moveSpeedGround);
 
-                var groundSpeed = 10f * (Input.GetKey(KeyCode.LeftShift) ? moveSpeedGroundSprint : moveSpeedGround);
+                // RUN : SHIFT, as long as there is stamina. Only running costs stamina, not holding the key.
+                var wantsSprint = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
+                                  && moveDirection.sqrMagnitude > 0f;
+                if (playerData.stamina <= 0f) exhausted = true;
+                else if (playerData.stamina >= sprintRecoverStamina) exhausted = false;
+                var sprinting = wantsSprint && !exhausted && playerData.RunStamina();
+
+                var groundSpeed = 10f * (sprinting ? moveSpeedGroundSprint : moveSpeedGround);
                 rb.AddForce(moveDirection.normalized * groundSpeed, ForceMode.Force);
-
-
-                // RUN : SHIFT for descending movement
-                if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) playerData.RunStamina();
             }
 
             // in fly mode

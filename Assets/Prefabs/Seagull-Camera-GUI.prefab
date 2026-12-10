@@ -1956,7 +1956,7 @@ MonoBehaviour:
   shout: 0
   eatingAudio: {fileID: 8300000, guid: 7dea77121f45945489cdedb6854061ff, type: 3}
   analogMovement: 0
-  cursorLocked: 0
+  cursorLocked: 1
   cursorInputForLook: 1
   playerData: {fileID: 0}
 --- !u!114 &4096106550944824348
@@ -1974,7 +1974,7 @@ MonoBehaviour:
   LandingAudioClip: {fileID: 8300000, guid: bfa8eec725d5d4ee6a3f430d5fe24bc1, type: 3}
   JumpAudioClip: {fileID: 8300000, guid: be18a6abab2354f82be2cf1001d39e00, type: 3}
   WingAudioClip: {fileID: 8300000, guid: 54cc4a949ebfe48479bd2f3e185cd67e, type: 3}
-  ShoutClip: {fileID: 0}
+  ShoutClip: {fileID: 8300000, guid: 5e8adb01e0e33459f9c7e23947827c3f, type: 3}
   FootstepAudioClips:
   - {fileID: 8300000, guid: 1be60d670e2f64fc89e7b4e0218a2be7, type: 3}
   - {fileID: 8300000, guid: 7ddb174088c294de09495d46ed210f2f, type: 3}

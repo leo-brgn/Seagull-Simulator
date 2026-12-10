@@ -56,6 +56,9 @@ public class InventoryManager : MonoBehaviour
             Item item = GetSelectedItem(true);
             if (item != null) {
                 item.Use();
+                if (item.actionType == ActionType.Eat) {
+                    Eat();
+                }
             }
         }
         // Add throw
@@ -67,6 +70,22 @@ public class InventoryManager : MonoBehaviour
                 position += _seagull.transform.up;
                 GameObject itemGo = Instantiate(item.prefab, position, Quaternion.identity);
                 itemGo.GetComponent<Rigidbody>().AddForce(_seagull.transform.forward* throwForce, ForceMode.Impulse);
+            }
+        }
+    }
+
+    // Food restores health, as the Q key used to do on its own without any item.
+    void Eat() {
+        PlayerData playerData = _seagull.GetComponent<PlayerData>();
+        if (playerData != null) {
+            playerData.RefillHealth();
+        }
+        if (_input.eatingAudio != null) {
+            Sounds sounds = _seagull.GetComponent<Sounds>();
+            if (sounds != null) {
+                sounds.Play(_input.eatingAudio);
+            } else {
+                AudioSource.PlayClipAtPoint(_input.eatingAudio, _seagull.transform.position);
             }
         }
     }

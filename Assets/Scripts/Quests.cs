@@ -10,6 +10,10 @@ public class QuestsManager : MonoBehaviour
     private List<Quest> allQuests = new List<Quest>();
     public GameObject questTextPrefab;
 
+    // The lines currently shown in the panel, so they can be removed again.
+    private readonly List<GameObject> questLines = new List<GameObject>();
+    private bool allDoneShown;
+
 
     public void Awake()
     {
@@ -51,6 +55,7 @@ public class QuestsManager : MonoBehaviour
             if (quest.level == currentLevel)
             {
                 GameObject questUI = Instantiate(questTextPrefab, _questPanel.transform);
+                questLines.Add(questUI);
                 if (quest.state == Quest.QuestState.Completed)
                 {
                     questUI.GetComponent<TMP_Text>().text = "• " + "<s>" + quest.title + "</s>";
@@ -65,46 +70,51 @@ public class QuestsManager : MonoBehaviour
 
     private void UpdateQuestPanel()
     {
-        if (allQuests.Count == 0)
+        // Nothing to do until every quest of the current level is completed.
+        foreach (Quest quest in allQuests)
         {
-            return;
-        }
-        bool allQuestCompleted = true;
-        // Test if ALL quests have been completed
-        for (int i = 0; i < allQuests.Count; i++)
-        {
-            if (allQuests[i].state != Quest.QuestState.Completed)
+            if (quest.level == currentLevel && quest.state != Quest.QuestState.Completed)
             {
-                allQuestCompleted = true;
-                break;
+                return;
             }
         }
-        if (allQuestCompleted) {
+
+        bool hasNextLevel = allQuests.Exists(quest => quest.level == currentLevel + 1);
+        if (hasNextLevel)
+        {
             ClearQuestPanel();
             currentLevel++;
-            if (allQuests.Count > 0)
-            {
-                FillQuestPanel();
-            }
+            FillQuestPanel();
+        }
+        else if (!allDoneShown)
+        {
+            // Last level: keep the crossed-out list and tell the player it is finished.
+            allDoneShown = true;
+            GameObject doneLine = Instantiate(questTextPrefab, _questPanel.transform);
+            doneLine.GetComponent<TMP_Text>().text = "All done!";
+            questLines.Add(doneLine);
         }
     }
 
     private void ClearQuestPanel()
     {
-        foreach (Transform child in _questPanel.transform.parent)
+        foreach (GameObject line in questLines)
         {
-            if (child != _questPanel.transform && child.name.Contains("quest"))
-            {
-                Destroy(child.gameObject);
-            }
+            Destroy(line);
+        }
+        questLines.Clear();
+        foreach (Quest quest in allQuests)
+        {
+            quest.text = null;
         }
     }
 
     public void CompleteQuest(string questTitle) {
         foreach (Quest quest in allQuests) {
-            if (quest.title == questTitle) {
+            if (quest.title == questTitle && quest.state != Quest.QuestState.Completed) {
                 quest.CompleteQuest();
                 UpdateQuestPanel();
+                return;
             }
         }
     }

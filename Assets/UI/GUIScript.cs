@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class GUIScript : MonoBehaviour
 {
@@ -10,6 +11,11 @@ public class GUIScript : MonoBehaviour
 
     private void Awake()
     {
+        // Level-1 and Level-2 have no EventSystem of their own, so the pause
+        // menu buttons ignored clicks there. Scenes that have one keep theirs.
+        if (FindObjectOfType<EventSystem>() == null)
+            new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+
         // Get canvas called "GameMenu"
         if (gameMenuCanvas == null)
         {
@@ -45,6 +51,11 @@ public class GUIScript : MonoBehaviour
 
     private void Start()
     {
+        // Volume, music and brightness from the last session. The settings component cannot
+        // do this itself: it sleeps on the inactive settings canvas until that is opened.
+        configScript settings = settingsCanvas.GetComponentInChildren<configScript>(true);
+        if (settings != null) settings.ApplySavedSettings();
+
         // Set both to inactive
         settingsCanvas.SetActive(false);
         gameMenuCanvas.SetActive(false);
@@ -53,8 +64,11 @@ public class GUIScript : MonoBehaviour
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape))
-            if (!openMenu())
-                closeMenu();
+        {
+            // Escape in the settings screen goes back one step instead of doing nothing.
+            if (settingsCanvas.activeSelf) returnToMenu();
+            else if (!openMenu()) closeMenu();
+        }
     }
 
     public bool openSettings()

@@ -21,6 +21,6 @@ public class Quest
     public void CompleteQuest()
     {
         state = QuestState.Completed;
-        text.text = "• " + "<s>" + title + "</s>";
+        if (text != null) text.text = "• " + "<s>" + title + "</s>";
     }
 }
